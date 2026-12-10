@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# scripts/bump VERSION: points the cask at Plays VERSION, its version and the
+# sha256 of that release's DMG, downloaded and hashed here.
+set -euo pipefail
+
+if [ $# -ne 1 ] || ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$1"; then
+  echo "usage: scripts/bump VERSION, such as 0.7.1" >&2
+  exit 2
+fi
+version=$1
+cask="$(cd "$(dirname "$0")/.." && pwd)/Casks/plays.rb"
+url="https://github.com/velocityzen/Plays/releases/download/$version/Plays-$version-macos-aarch64.dmg"
+
+dmg=$(mktemp)
+trap 'rm -f "$dmg"' EXIT
+if ! curl -fsSL --retry 3 -o "$dmg" "$url"; then
+  echo "there's no DMG at $url" >&2
+  exit 1
+fi
+if command -v sha256sum >/dev/null; then
+  sha256=$(sha256sum "$dmg" | cut -d ' ' -f 1)
+else
+  sha256=$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)
+fi
+
+# -i.bak, as GNU and BSD sed both take it.
+sed -i.bak -E \
+  -e "s/^(  version )\"[^\"]*\"$/\1\"$version\"/" \
+  -e "s/^(  sha256 )\"[^\"]*\"$/\1\"$sha256\"/" \
+  "$cask"
+rm -f "$cask.bak"
+if ! grep -qx "  version \"$version\"" "$cask" || ! grep -qx "  sha256 \"$sha256\"" "$cask"; then
+  echo "couldn't rewrite the version and sha256 in $cask" >&2
+  exit 1
+fi
+echo "plays $version, sha256 $sha256"
