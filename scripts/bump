@@ -1,36 +1,88 @@
 #!/usr/bin/env bash
-# scripts/bump VERSION: points the cask at Plays VERSION, its version and the
-# sha256 of that release's DMG, downloaded and hashed here.
+# scripts/bump NAME VERSION: points the cask or formula NAME at VERSION, its
+# version and the sha256 of each file it downloads, downloaded and hashed
+# here. A cask's version is its version line, its urls built from it; a
+# formula's is in its urls, each a GitHub release's download. The nth sha256
+# is the nth url's. Nothing changes unless all of it does.
 set -euo pipefail
 
-if [ $# -ne 1 ] || ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$1"; then
-  echo "usage: scripts/bump VERSION, such as 0.7.1" >&2
+usage() {
+  echo "usage: scripts/bump NAME VERSION, such as scripts/bump plays 0.7.1" >&2
+  exit 2
+}
+[ $# -eq 2 ] || usage
+name=$1
+version=$2
+grep -Eq '^[0-9]+(\.[0-9]+)+$' <<<"$version" || usage
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+file=
+for candidate in "$root/Casks/$name.rb" "$root/Formula/$name.rb"; do
+  if [ -f "$candidate" ]; then file=$candidate; fi
+done
+if [ -z "$file" ]; then
+  echo "there's no cask or formula $name" >&2
   exit 2
 fi
-version=$1
-cask="$(cd "$(dirname "$0")/.." && pwd)/Casks/plays.rb"
-url="https://github.com/velocityzen/Plays/releases/download/$version/Plays-$version-macos-aarch64.dmg"
 
-dmg=$(mktemp)
-trap 'rm -f "$dmg"' EXIT
-if ! curl -fsSL --retry 3 -o "$dmg" "$url"; then
-  echo "there's no DMG at $url" >&2
+old=$(sed -n -E 's/^  version "([^"]*)"$/\1/p' "$file" | head -n 1)
+if [ -z "$old" ]; then
+  old=$(sed -n -E 's#^ *url "[^"]*/releases/download/([^/"]+)/.*$#\1#p' "$file" | head -n 1)
+fi
+if [ -z "$old" ]; then
+  echo "$file has no version line, nor a url to a GitHub release's download" >&2
   exit 1
 fi
-if command -v sha256sum >/dev/null; then
-  sha256=$(sha256sum "$dmg" | cut -d ' ' -f 1)
-else
-  sha256=$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)
-fi
 
-# -i.bak, as GNU and BSD sed both take it.
-sed -i.bak -E \
-  -e "s/^(  version )\"[^\"]*\"$/\1\"$version\"/" \
-  -e "s/^(  sha256 )\"[^\"]*\"$/\1\"$sha256\"/" \
-  "$cask"
-rm -f "$cask.bak"
-if ! grep -qx "  version \"$version\"" "$cask" || ! grep -qx "  sha256 \"$sha256\"" "$cask"; then
-  echo "couldn't rewrite the version and sha256 in $cask" >&2
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+# The version, and the release each url downloads from.
+awk -v old="$old" -v new="$version" '
+  function replaced(text, from, to,    at, out) {
+    out = ""
+    while ((at = index(text, from)) > 0) {
+      out = out substr(text, 1, at - 1) to
+      text = substr(text, at + length(from))
+    }
+    return out text
+  }
+  /^  version "[^"]*"$/ { sub(/"[^"]*"/, "\"" new "\"") }
+  /^ *url "/ { $0 = replaced($0, "/download/" old "/", "/download/" new "/") }
+  { print }
+' "$file" >"$scratch/versioned"
+
+urls=()
+while IFS= read -r url; do
+  urls+=("$(sed "s/#{version}/$version/g" <<<"$url")")
+done < <(sed -n -E 's/^ *url "([^"]*)".*$/\1/p' "$scratch/versioned")
+sums=$(grep -c '^ *sha256 "[^"]*"$' "$file" || true)
+if [ "${#urls[@]}" -eq 0 ] || [ "${#urls[@]}" -ne "$sums" ]; then
+  echo "$file has ${#urls[@]} urls and $sums sha256s: each url needs its own, in the same order" >&2
   exit 1
 fi
-echo "plays $version, sha256 $sha256"
+
+hashes=()
+for url in "${urls[@]}"; do
+  if ! curl -fsSL --retry 3 -o "$scratch/download" "$url"; then
+    echo "there's nothing at $url" >&2
+    exit 1
+  fi
+  if command -v sha256sum >/dev/null; then
+    hashes+=("$(sha256sum "$scratch/download" | cut -d ' ' -f 1)")
+  else
+    hashes+=("$(shasum -a 256 "$scratch/download" | cut -d ' ' -f 1)")
+  fi
+done
+
+awk -v hashes="${hashes[*]}" '
+  BEGIN { split(hashes, hash, " ") }
+  /^ *sha256 "[^"]*"$/ { sub(/"[^"]*"/, "\"" hash[++n] "\"") }
+  { print }
+' "$scratch/versioned" >"$scratch/bumped"
+# Written over, not moved, so the file keeps its permissions.
+cat "$scratch/bumped" >"$file"
+
+for hash in "${hashes[@]}"; do
+  echo "$name $version, sha256 $hash"
+done
