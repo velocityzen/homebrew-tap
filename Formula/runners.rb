@@ -18,8 +18,8 @@ class Runners < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/velocityzen/Runners/releases/download/0.3.3/runners-macos-arm64.tar.gz"
-      sha256 "a28bec0d743e862bbf581bfd200cb3322dbd7ba7f8bbbe8a5ad3bd80d784aebb"
+      url "https://github.com/velocityzen/Runners/releases/download/0.4.0/runners-macos-arm64.tar.gz"
+      sha256 "2b0277f18bf10465f6873656e10b9fdcee856da6f1c3b971169af6bc4ebda682"
     end
 
     depends_on arch: :arm64
@@ -28,12 +28,12 @@ class Runners < Formula
 
   on_linux do
     on_intel do
-      url "https://github.com/velocityzen/Runners/releases/download/0.3.3/runners-linux-x86_64.tar.gz"
-      sha256 "636f461c4841e5c8ae387d3294f7d931810b350468d4c3e830aa95f39f36c044"
+      url "https://github.com/velocityzen/Runners/releases/download/0.4.0/runners-linux-x86_64.tar.gz"
+      sha256 "2760e5a260112041dd33c54385d1ce0bf14f312c2e1c3d91949a062e5a2196f0"
     end
     on_arm do
-      url "https://github.com/velocityzen/Runners/releases/download/0.3.3/runners-linux-aarch64.tar.gz"
-      sha256 "becc0f06337c5654aaf433c9b0dc52e9124ff7149b44bf7896f92fbe4e52fb8c"
+      url "https://github.com/velocityzen/Runners/releases/download/0.4.0/runners-linux-aarch64.tar.gz"
+      sha256 "f7962bf8ba4f918dd5beed3986e2d8e474ea423f74e9b1371cffa90368573ba2"
     end
   end
 
