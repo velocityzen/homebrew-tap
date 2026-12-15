@@ -2,22 +2,61 @@
 
 Homebrew casks and formulae for velocityzen's apps.
 
+## Contents
+
+- [Plays](#plays)
+- [Wool](#wool)
+- [Archives](#archives)
+- [Runners](#runners)
+- [A new release](#a-new-release)
+
+## Plays
+
+<img src="https://raw.githubusercontent.com/velocityzen/Plays/main/docs/images/icon.png" width="96" alt="Plays">
+
+[Plays](https://github.com/velocityzen/Plays) is a video and audio player that plays many files at once, side by side.
+
 ```bash
 brew install --cask velocityzen/tap/plays
+```
+
+For Apple silicon with macOS 11 or later. Plays updates itself, so `brew upgrade` skips it unless you add `--greedy`.
+
+## Wool
+
+<img src="https://raw.githubusercontent.com/velocityzen/Wool/main/docs/images/icon.png" width="96" alt="Wool">
+
+[Wool](https://github.com/velocityzen/Wool) is a menu bar app that locks your screen and keyboard while you clean them.
+
+```bash
 brew install --cask velocityzen/tap/wool
+```
+
+For macOS 26 or later. Wool updates itself, so `brew upgrade` skips it unless you add `--greedy`.
+
+## Archives
+
+<img src="https://raw.githubusercontent.com/velocityzen/Archives/main/docs/images/icon.png" width="96" alt="Archives">
+
+[Archives](https://github.com/velocityzen/Archives) is an app that extracts ZIP, 7-Zip, RAR, TAR and other archives with the macOS libarchive library.
+
+```bash
 brew install --cask velocityzen/tap/archives
+```
+
+For macOS 26 or later. Archives updates itself, so `brew upgrade` skips it unless you add `--greedy`.
+
+## Runners
+
+<img src="docs/images/runners.svg" width="96" alt="Runners">
+
+[Runners](https://github.com/velocityzen/Runners) is a command line tool that shows each active CI run, with its jobs and runners.
+
+```bash
 brew install velocityzen/tap/runners
 ```
 
-- [Plays](https://github.com/velocityzen/Plays): video and audio player,
-  Apple silicon, macOS 11+. It updates itself, so `brew upgrade` skips it
-  unless `--greedy`.
-- [Wool](https://github.com/velocityzen/Wool): locks the screen and keyboard
-  while you clean them, macOS 26+. It updates itself, as Plays does.
-- [Archives](https://github.com/velocityzen/Archives): archive extractor,
-  macOS 26+. It updates itself, as Plays does.
-- [Runners](https://github.com/velocityzen/Runners): every CI run still
-  going, on the command line. For Apple silicon with macOS 27+, and Linux.
+For Apple silicon with macOS 27 or later, and for Linux.
 
 ## A new release
 
