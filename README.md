@@ -13,13 +13,15 @@ brew install velocityzen/tap/runners
   Apple silicon, macOS 11+. It updates itself, so `brew upgrade` skips it
   unless `--greedy`.
 - [Wool](https://github.com/velocityzen/Wool): locks the screen and keyboard
-  while you clean them, macOS 26+.
+  while you clean them, macOS 26+. It updates itself, as Plays does.
 - [Archives](https://github.com/velocityzen/Archives): archive extractor,
   macOS 26+. It updates itself, as Plays does.
 - [Runners](https://github.com/velocityzen/Runners): every CI run still
-  going, on the command line; Apple silicon with macOS 27+, and Linux.
+  going, on the command line. For Apple silicon with macOS 27+, and Linux.
 
 ## A new release
+
+Each day, the Bump workflow points each cask and formula at the newest release of its app, and commits each change. To bump at once, run the workflow by hand: Actions → Bump → Run workflow. You can also bump on your Mac:
 
 ```bash
 scripts/bump plays 0.7.1

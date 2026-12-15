@@ -1,0 +1,84 @@
+# Each day, and when run by hand (Actions → Bump → Run workflow), points each
+# cask and formula at the newest release of its app. brew livecheck finds the
+# version by the livecheck rules of each cask and formula, and scripts/bump
+# sets it and the sha256 of each download.
+#
+# Each bump is a commit of its own, made through GitHub's API, so GitHub signs
+# it, and the workflow pushes nothing with git. If livecheck finds no version
+# for a cask or a formula, the job bumps the others and then fails, so the
+# failure shows in Actions.
+name: Bump
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bump
+
+jobs:
+  bump:
+    name: Bump to the newest releases
+    # Homebrew loads casks only on macOS.
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: write # To commit each bump through the contents API.
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Homebrew reads the tap from this checkout. It loads the casks and the
+      # formula of a tap only after the tap is trusted.
+      - name: The tap
+        run: |
+          taps="$(brew --repository)/Library/Taps/velocityzen"
+          mkdir -p "$taps"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+          brew trust --tap velocityzen/tap
+
+      - name: The newest versions
+        run: brew livecheck --tap velocityzen/tap --json > "$RUNNER_TEMP/livecheck.json"
+
+      - name: Bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          livecheck="$RUNNER_TEMP/livecheck.json"
+
+          jq -r '.[] | select(.version.latest == null) | "\(.cask // .formula): \(.messages // . | tostring)"' "$livecheck" > "$RUNNER_TEMP/missed"
+          while IFS= read -r missed; do
+            echo "::error title=No version found::$missed"
+          done < "$RUNNER_TEMP/missed"
+
+          jq -r '.[] | select(.version.outdated == true) | "\(.cask // .formula) \(.version.latest)"' "$livecheck" > "$RUNNER_TEMP/outdated"
+          # The list is on descriptor 3, so that no command in the loop reads it.
+          while read -r name version <&3; do
+            scripts/bump "$name" "$version"
+
+            if [ -f "Casks/$name.rb" ]; then path="Casks/$name.rb"; else path="Formula/$name.rb"; fi
+            title="$(printf '%s' "${name:0:1}" | tr '[:lower:]' '[:upper:]')${name:1}"
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$BRANCH" --jq .sha)
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" \
+              -f message="$title $version, its newest release." \
+              -f content="$(base64 < "$path" | tr -d '\n')" \
+              -f sha="$sha" \
+              -f branch="$BRANCH" \
+              --jq '"\(.commit.sha[0:7]) \(.commit.message)"'
+          done 3< "$RUNNER_TEMP/outdated"
+
+          if [ -s "$RUNNER_TEMP/outdated" ]; then
+            echo "Bumped: $(tr '\n' ' ' < "$RUNNER_TEMP/outdated")" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Every cask and formula has its newest release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          [ ! -s "$RUNNER_TEMP/missed" ]
