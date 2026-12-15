@@ -1,6 +1,6 @@
 cask "archives" do
-  version "0.1.0"
-  sha256 "983cf33737771edab3b338aa08c0bd635cfd91d035dd429a93def26499a09729"
+  version "0.8.0"
+  sha256 "16a6fb52df9e9f56ca460f7479996d2cb3ea8268e12c29c3194a25eb193bbbe7"
 
   url "https://github.com/velocityzen/Archives/releases/download/#{version}/Archives.dmg"
   name "Archives"
@@ -13,7 +13,7 @@ cask "archives" do
   end
 
   auto_updates true
-  depends_on macos: :tahoe
+  depends_on macos: :golden_gate
 
   app "Archives.app"
 
