@@ -48,14 +48,15 @@ jobs:
       # livecheck asks GitHub's API for the releases, with the workflow's token:
       # without a token, the runners share a small hourly limit. It exits with
       # 1 when it finds no version for a cask or a formula. The Bump step
-      # reports those, so here the job fails only if livecheck gives no list.
+      # reports those, so here the job fails only if livecheck gives no list,
+      # or an empty one: then Homebrew loaded nothing from the tap.
       - name: The newest versions
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           livecheck="$RUNNER_TEMP/livecheck.json"
           brew livecheck --tap velocityzen/tap --json > "$livecheck" || true
-          if ! jq -e 'type == "array"' "$livecheck" > /dev/null; then
+          if ! jq -e 'type == "array" and length > 0' "$livecheck" > /dev/null; then
             cat "$livecheck"
             exit 1
           fi
