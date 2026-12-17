@@ -1,6 +1,6 @@
 # velocityzen/tap
 
-Homebrew casks and formulae for velocityzen's apps.
+Homebrew casks and formulae for velocityzen's apps. For Nix, the same apps are in [velocityzen/nix](https://github.com/velocityzen/nix).
 
 ## Contents
 
