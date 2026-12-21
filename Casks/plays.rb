@@ -1,6 +1,6 @@
 cask "plays" do
-  version "0.8.0"
-  sha256 "b8eb47f9fc811be136c9ce12f2d4ff952fe817f7c3970f56c370d05f80f42c54"
+  version "0.9.0"
+  sha256 "4f1e94519e72922736d30c6b30ff00ef8446c226d7a4b3912749c3cfbb91588f"
 
   url "https://github.com/velocityzen/Plays/releases/download/#{version}/Plays-#{version}-macos-aarch64.dmg"
   name "Plays"
