@@ -8,6 +8,7 @@ Homebrew casks and formulae for velocityzen's apps. For Nix, the same apps are i
 - [Wool](#wool)
 - [Archives](#archives)
 - [Runners](#runners)
+- [App Stores](#app-stores)
 - [A new release](#a-new-release)
 
 ## Plays
@@ -54,6 +55,18 @@ For macOS 26 or later. Archives updates itself, so `brew upgrade` skips it unles
 
 ```bash
 brew install velocityzen/tap/runners
+```
+
+For Apple silicon with macOS 27 or later, and for Linux.
+
+## App Stores
+
+<img src="docs/images/appstores.svg" width="96" alt="App Stores">
+
+[App Stores](https://github.com/velocityzen/appstores) is a command line tool that shows the releases, downloads, crashes and reviews of all your App Store apps.
+
+```bash
+brew install velocityzen/tap/appstores
 ```
 
 For Apple silicon with macOS 27 or later, and for Linux.
