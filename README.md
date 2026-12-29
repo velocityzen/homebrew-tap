@@ -9,6 +9,7 @@ Homebrew casks and formulae for velocityzen's apps. For Nix, the same apps are i
 - [Archives](#archives)
 - [Runners](#runners)
 - [App Stores](#app-stores)
+- [Files](#files)
 - [A new release](#a-new-release)
 
 ## Plays
@@ -67,6 +68,18 @@ For Apple silicon with macOS 27 or later, and for Linux.
 
 ```bash
 brew install velocityzen/tap/appstores
+```
+
+For Apple silicon with macOS 27 or later, and for Linux.
+
+## Files
+
+<img src="docs/images/files.svg" width="96" alt="Files">
+
+[Files](https://github.com/velocityzen/files) is a command line tool that compares, copies and syncs folders, and sorts photos, music and videos by their tags.
+
+```bash
+brew install velocityzen/tap/files
 ```
 
 For Apple silicon with macOS 27 or later, and for Linux.
